@@ -1,0 +1,24 @@
+import { Redirect } from "expo-router";
+import * as SecureStore from "expo-secure-store";
+import { useEffect, useState } from "react";
+export default function Index() {
+  const [loggedInUser, setLoggedInUser] = useState(false);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const subscription = async () => {
+      const token = SecureStore.getItem("accessToken");
+      setLoggedInUser(token ? true : false);
+      setLoading(false);
+    };
+    subscription();
+  }, []);
+  return (
+    <>
+      {loading ? (
+        <></>
+      ) : (
+        <Redirect href={!loggedInUser ? "/(routes)/onboarding" : "/(tabs)"} />
+      )}
+    </>
+  );
+}
