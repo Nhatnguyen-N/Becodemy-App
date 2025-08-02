@@ -19,6 +19,7 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 import { snapPoint, useVector } from "react-native-redash";
+import Wave from "./wave";
 interface SliderProps {
   index: number;
   setIndex: (value: number) => void;
@@ -45,7 +46,8 @@ export default function Slider({
   const pandGesture = Gesture.Pan()
     .onStart(({ x }) => {
       if (x <= MARGIN_WIDTH && hasPrev) {
-        (activeSide.value = Side.LEFT), (zIndex.value = 100);
+        activeSide.value = Side.LEFT;
+        zIndex.value = 100;
       } else if (x >= WIDTH - MARGIN_WIDTH && hasNext) {
         activeSide.value = Side.RIGHT;
       } else {
@@ -58,6 +60,7 @@ export default function Slider({
         left.y.value = y;
       } else if (activeSide.value === Side.RIGHT) {
         right.x.value = Math.max(WIDTH - x, MARGIN_WIDTH);
+        right.y.value = y;
       }
     })
     .onEnd(({ x, velocityX, velocityY }) => {
@@ -121,11 +124,27 @@ export default function Slider({
       <Animated.View style={StyleSheet.absoluteFill}>
         {current}
         {prev && (
-          <Animated.View
-            style={[StyleSheet.absoluteFill, leftStyle]}
-          ></Animated.View>
+          <Animated.View style={[StyleSheet.absoluteFill, leftStyle]}>
+            <Wave
+              side={Side.LEFT}
+              position={left}
+              isTransitioning={isTransitionLeft}
+            >
+              {prev}
+            </Wave>
+          </Animated.View>
         )}
-        {next && <View style={StyleSheet.absoluteFill}></View>}
+        {next && (
+          <View style={StyleSheet.absoluteFill}>
+            <Wave
+              side={Side.RIGHT}
+              position={right}
+              isTransitioning={isTransitionRight}
+            >
+              {next}
+            </Wave>
+          </View>
+        )}
       </Animated.View>
     </GestureDetector>
   );

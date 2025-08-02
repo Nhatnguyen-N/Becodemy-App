@@ -14,10 +14,24 @@ export default function OnboardingScreen() {
         index={index}
         setIndex={setIndex}
         prev={
-          prev && <Slide slide={prev} totalSlides={onBoardingSlides.length} />
+          prev && (
+            <Slide
+              index={index}
+              setIndex={setIndex}
+              slide={prev}
+              totalSlides={onBoardingSlides.length}
+            />
+          )
         }
         next={
-          next && <Slide slide={next} totalSlides={onBoardingSlides.length} />
+          next && (
+            <Slide
+              index={index}
+              setIndex={setIndex}
+              slide={next}
+              totalSlides={onBoardingSlides.length}
+            />
+          )
         }
       >
         <Slide

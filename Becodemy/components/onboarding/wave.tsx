@@ -77,7 +77,7 @@ export default function Wave({
     };
   });
 
-  const maslkElement = (
+  const maskElement = (
     <Svg
       style={[
         StyleSheet.absoluteFill,
@@ -113,7 +113,7 @@ export default function Wave({
   if (Platform.OS === "android") {
     return (
       <View style={StyleSheet.absoluteFill}>
-        {maslkElement}
+        {maskElement}
         <Animated.View style={[StyleSheet.absoluteFill, androidStyle]}>
           {children}
         </Animated.View>
@@ -123,7 +123,7 @@ export default function Wave({
 
   return (
     // @ts-ignore
-    <MaskedView style={StyleSheet.absoluteFill} maslkElement={maslkElement}>
+    <MaskedView style={StyleSheet.absoluteFill} maskElement={maskElement}>
       {children}
     </MaskedView>
   );

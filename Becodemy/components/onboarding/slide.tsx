@@ -1,10 +1,26 @@
 import { HEIGHT, WIDTH } from "@/config/constants";
 import { onBoardingSlidesTypes } from "@/config/global";
-import { fontSizes, SCREEN_WIDTH } from "@/themes/app.constant";
-import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { scale, verticalScale } from "react-native-size-matters";
+import {
+  fontSizes,
+  SCREEN_WIDTH,
+  windowHeight,
+  windowWidth,
+} from "@/themes/app.constant";
+import React, { useState } from "react";
+import {
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+import AuthModal from "../auth/auth.modal";
 export default function Slide({
   slide,
   index,
@@ -12,15 +28,25 @@ export default function Slide({
   totalSlides,
 }: {
   slide: onBoardingSlidesTypes;
-  index?: number;
-  setIndex?: (value: number) => void;
+  index: number;
+  setIndex: (value: number) => void;
   totalSlides: number;
 }) {
+  const [modalVisible, setModalVisible] = useState(false);
+
+  const handlePress = (index: number, setIndex: (index: number) => void) => {
+    if (index === 2) {
+      setModalVisible(true);
+    } else {
+      setIndex(index + 1);
+    }
+  };
+
   return (
     <>
       <Svg style={StyleSheet.absoluteFill}>
         <Defs>
-          <RadialGradient id="gradiant" cx={"50%"} cy={"35%"}>
+          <RadialGradient id="gradient" cx={"50%"} cy={"35%"}>
             <Stop offset={"0%"} stopColor={slide.color} />
             <Stop offset={"100%"} stopColor={slide.color} />
           </RadialGradient>
@@ -84,6 +110,49 @@ export default function Slide({
         ))}
       </View>
       {/* Next Button*/}
+      {index <= totalSlides - 1 && (
+        <LinearGradient
+          colors={["#6D55FE", "#8976FC"]}
+          style={styles.nextButton}
+        >
+          <Pressable
+            style={{
+              flexDirection: "row",
+              justifyContent: "center",
+              alignItems: "center",
+              width: "100%",
+              height: "100%",
+            }}
+            onPress={() => handlePress(index, setIndex)}
+          >
+            <Text style={styles.nextButtonText}>Next</Text>
+          </Pressable>
+        </LinearGradient>
+      )}
+      {index < totalSlides - 1 && (
+        <TouchableOpacity
+          style={styles.arrowButton}
+          onPress={() => handlePress(index, setIndex)}
+        >
+          <Ionicons
+            name="chevron-forward-outline"
+            size={scale(18)}
+            color="black"
+          />
+        </TouchableOpacity>
+      )}
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => {
+          setModalVisible(!modalVisible);
+        }}
+      >
+        <Pressable style={{ flex: 1 }} onPress={() => setModalVisible(false)}>
+          <AuthModal />
+        </Pressable>
+      </Modal>
     </>
   );
 }
@@ -112,5 +181,35 @@ const styles = StyleSheet.create({
     height: verticalScale(8),
     width: scale(40),
     backgroundColor: "white",
+  },
+  nextButton: {
+    position: "absolute",
+    zIndex: 999999999,
+    right: windowWidth(25),
+    bottom: windowHeight(50),
+    marginTop: windowHeight(30),
+    alignItems: "center",
+    justifyContent: "center",
+    width: windowWidth(140),
+    height: windowHeight(37),
+    borderRadius: windowWidth(20),
+  },
+  nextButtonText: {
+    color: "white",
+    fontSize: fontSizes.FONT22,
+    fontWeight: "bold",
+  },
+  arrowButton: {
+    position: "absolute",
+    width: scale(30),
+    height: scale(30),
+    borderRadius: scale(20),
+    backgroundColor: "rgba(255, 255, 255, 0.3)",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 1000,
+    right: moderateScale(5),
+    top: Platform.OS === "ios" ? verticalScale(345) : verticalScale(385),
+    transform: [{ translateY: -30 }],
   },
 });
